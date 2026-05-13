@@ -50,7 +50,7 @@ if [ -d "/docker/infra/.git" ]; then
   echo "✓ Repositorio ya existe, actualizando..."
   cd /docker/infra && git pull
 else
-  git clone git@github.com:javiginez/n8n_infra.git /docker/infra
+  git clone https://github.com/javiginez/n8n_infra.git /docker/infra
 fi
 echo "✓ Repositorio listo en /docker/infra"
 
