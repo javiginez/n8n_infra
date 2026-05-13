@@ -1,0 +1,78 @@
+services:
+  postgres:
+    image: pgvector/pgvector:pg15
+    environment:
+      POSTGRES_DB: ${POSTGRES_DATABASE}
+      POSTGRES_USER: ${POSTGRES_USER}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+    volumes:
+      - chatwoot_postgres:/var/lib/postgresql/data
+    networks:
+      - chatwoot_internal
+
+  redis:
+    image: redis:7
+    volumes:
+      - chatwoot_redis:/data
+    networks:
+      - chatwoot_internal
+
+  chatwoot:
+    image: chatwoot/chatwoot:latest
+    command: bundle exec rails server -b 0.0.0.0 -p 3000
+    entrypoint: /app/docker/entrypoints/rails.sh
+    depends_on:
+      - postgres
+      - redis
+    environment:
+      RAILS_ENV: "production"
+      NODE_ENV: "production"
+      INSTALLATION_ENV: "docker"
+      SECRET_KEY_BASE: ${SECRET_KEY_BASE}
+      FRONTEND_URL: ${FRONTEND_URL}
+      POSTGRES_HOST: "postgres"
+      POSTGRES_DATABASE: ${POSTGRES_DATABASE}
+      POSTGRES_USERNAME: ${POSTGRES_USER}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+      REDIS_URL: "redis://redis:6379"
+    labels:
+      - "traefik.enable=true"
+      - "traefik.http.routers.chatwoot.rule=Host(`${CHATWOOT_DOMAIN}`)"
+      - "traefik.http.routers.chatwoot.tls=true"
+      - "traefik.http.routers.chatwoot.tls.certresolver=mytlschallenge"
+      - "traefik.http.services.chatwoot.loadbalancer.server.port=3000"
+      - "traefik.docker.network=n8n_default"
+    networks:
+      - chatwoot_internal
+      - n8n_default
+
+  sidekiq:
+    image: chatwoot/chatwoot:latest
+    command: bundle exec sidekiq -C config/sidekiq.yml
+    entrypoint: /app/docker/entrypoints/rails.sh
+    depends_on:
+      - postgres
+      - redis
+    environment:
+      RAILS_ENV: "production"
+      NODE_ENV: "production"
+      INSTALLATION_ENV: "docker"
+      SECRET_KEY_BASE: ${SECRET_KEY_BASE}
+      FRONTEND_URL: ${FRONTEND_URL}
+      POSTGRES_HOST: "postgres"
+      POSTGRES_DATABASE: ${POSTGRES_DATABASE}
+      POSTGRES_USERNAME: ${POSTGRES_USER}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+      REDIS_URL: "redis://redis:6379"
+    networks:
+      - chatwoot_internal
+
+networks:
+  chatwoot_internal:
+    driver: bridge
+  n8n_default:
+    external: true
+
+volumes:
+  chatwoot_postgres:
+  chatwoot_redis:
