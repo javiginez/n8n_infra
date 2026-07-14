@@ -50,6 +50,8 @@ services:
       - WEBHOOK_URL=https://${SUBDOMAIN}.${DOMAIN_NAME}/
       - GENERIC_TIMEZONE=${GENERIC_TIMEZONE}
       - N8N_PROXY_HOPS=1
+      - N8N_CUSTOM_ENV=dev
+      - N8N_BLOCK_ENV_ACCESS_IN_NODE=false
     networks:
       - default
       - supabase_default
