@@ -18,7 +18,7 @@ services:
       - chatwoot_internal
 
   chatwoot:
-    image: chatwoot/chatwoot:latest
+    image: chatwoot/chatwoot:v4.15.1
     command: bundle exec rails server -b 0.0.0.0 -p 3000
     entrypoint: /app/docker/entrypoints/rails.sh
     depends_on:
@@ -47,7 +47,7 @@ services:
       - n8n_default
 
   sidekiq:
-    image: chatwoot/chatwoot:latest
+    image: chatwoot/chatwoot:v4.15.1
     command: bundle exec sidekiq -C config/sidekiq.yml
     entrypoint: /app/docker/entrypoints/rails.sh
     depends_on:
