@@ -21,9 +21,11 @@ services:
 
   chatwoot:
     restart: unless-stopped
-    image: chatwoot/chatwoot:v4.15.1
+    image: chatwoot/chatwoot:v4.21.0
     command: bundle exec rails server -b 0.0.0.0 -p 3000
     entrypoint: /app/docker/entrypoints/rails.sh
+    volumes:
+      - chatwoot_storage:/app/storage
     depends_on:
       - postgres
       - redis
@@ -45,15 +47,19 @@ services:
       - "traefik.http.routers.chatwoot.tls.certresolver=mytlschallenge"
       - "traefik.http.services.chatwoot.loadbalancer.server.port=3000"
       - "traefik.docker.network=n8n_default"
+      - "traefik.http.middlewares.chatwoot-noindex.headers.customResponseHeaders.X-Robots-Tag=noindex, nofollow"
+      - "traefik.http.routers.chatwoot.middlewares=chatwoot-noindex@docker"
     networks:
       - chatwoot_internal
       - n8n_default
 
   sidekiq:
     restart: unless-stopped
-    image: chatwoot/chatwoot:v4.15.1
+    image: chatwoot/chatwoot:v4.21.0
     command: bundle exec sidekiq -C config/sidekiq.yml
     entrypoint: /app/docker/entrypoints/rails.sh
+    volumes:
+      - chatwoot_storage:/app/storage
     depends_on:
       - postgres
       - redis
@@ -80,3 +86,4 @@ networks:
 volumes:
   chatwoot_postgres:
   chatwoot_redis:
+  chatwoot_storage:
